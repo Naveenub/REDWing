@@ -1,0 +1,27 @@
+from app.domain.enums import ActionLevel, Role
+
+R = Role
+
+PERMISSIONS: dict[str, set[Role]] = {
+    "incident.create": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "incident.read": {R.VIEWER, R.ANALYST, R.COMMANDER, R.APPROVER, R.ADMIN, R.AGENT},
+    "incident.assign_commander": {R.COMMANDER, R.ADMIN},
+    "incident.severity": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "incident.severity_override": {R.COMMANDER, R.ADMIN},
+    "evidence.add": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "finding.add": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "closure.check": {R.COMMANDER, R.ADMIN},
+    "action.request": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "action.approve": {R.APPROVER, R.COMMANDER, R.ADMIN},  # AGENT deliberately absent
+    "action.approve_l3": {R.COMMANDER, R.ADMIN},
+    "action.execute": {R.COMMANDER, R.ADMIN},
+    "audit.verify": {R.ADMIN, R.COMMANDER},
+}
+
+
+def allowed(role: Role, permission: str) -> bool:
+    return role in PERMISSIONS.get(permission, set())
+
+
+def required_approvals(level: ActionLevel) -> int:
+    return {ActionLevel.HUMAN_APPROVED: 1, ActionLevel.HIGH_IMPACT: 2}.get(level, 0)

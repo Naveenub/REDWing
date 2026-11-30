@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ic
+      POSTGRES_PASSWORD: ic_dev_only
+      POSTGRES_DB: ic
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ic"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+  api:
+    build: .
+    environment:
+      IC_DATABASE_URL: postgresql+psycopg://ic:ic_dev_only@db:5432/ic
+      IC_AUTH_MODE: dev
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
