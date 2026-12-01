@@ -214,3 +214,8 @@ def execute(aid: uuid.UUID, u: User = Depends(current_user), s: Session = Depend
 def audit_verify(u: User = Depends(current_user), s: Session = Depends(get_session)):
     _call(svc._require, s, u, "audit.verify")
     return audit.verify_chain(s, u.org_id)
+
+
+from app.api.coordination import router as coordination_router  # noqa: E402
+
+app.include_router(coordination_router)
