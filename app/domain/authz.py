@@ -16,6 +16,13 @@ PERMISSIONS: dict[str, set[Role]] = {
     "action.approve_l3": {R.COMMANDER, R.ADMIN},
     "action.execute": {R.COMMANDER, R.ADMIN},
     "audit.verify": {R.ADMIN, R.COMMANDER},
+    "workstream.create": {R.COMMANDER, R.ADMIN},
+    "task.create": {R.ANALYST, R.COMMANDER, R.ADMIN},  # AGENT deliberately absent
+    "task.update": {R.ANALYST, R.COMMANDER, R.ADMIN},
+    "decision.record": {R.COMMANDER, R.ADMIN, R.APPROVER},  # humans only
+    "handoff.initiate": {R.COMMANDER, R.ADMIN},
+    "handoff.acknowledge": {R.COMMANDER, R.ADMIN},
+    "agent.run": {R.ANALYST, R.COMMANDER, R.ADMIN},    
 }
 
 
