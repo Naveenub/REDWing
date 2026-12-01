@@ -64,10 +64,9 @@ def assign_commander(session: Session, actor: User, incident_id: uuid.UUID, comm
     target = session.scalars(select(User).where(User.id == commander_id, User.org_id == actor.org_id)).first()
     if not target or Role(target.role) not in (Role.COMMANDER, Role.ADMIN):
         raise Invalid("commander must be an incident_commander in the same organization")
-    if inc.commander_id and inc.commander_id != target.id and Role(actor.role) != Role.ADMIN \
-            and actor.id != inc.commander_id:
+    if inc.commander_id and inc.commander_id != target.id and Role(actor.role) != Role.ADMIN:
         _deny(session, actor, "incident.assign_commander", "incident", inc.id,
-              "command transfer requires the current commander or an admin (formal handoff is PLANNED)")
+              "command transfer requires an acknowledged handoff (admin may force-assign)")
     prev = inc.commander_id
     inc.commander_id = target.id
     audit.record(session, actor.org_id, actor.id, "incident.commander_assigned", "incident", inc.id,
