@@ -307,6 +307,7 @@ class RemediationAction(Base):
     closure_comment: Mapped[str] = mapped_column(Text, default="")
     escalated_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     escalation_count: Mapped[int] = mapped_column(Integer, default=0)
+    source_ref: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
     created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
@@ -342,3 +343,74 @@ class RiskAcceptance(Base):
 for _cls in (ActionVerification,):
     event.listen(_cls, "before_update", _immutable)
     event.listen(_cls, "before_delete", _immutable)
+
+
+class Inspection(Base):
+    __tablename__ = "inspections"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id"), index=True)
+    category: Mapped[str] = mapped_column(String(32))
+    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid)  # always a human
+    scope: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(24), default="planned")  # planned|in_progress|completed|incomplete_justified
+    evidence_reviewed: Mapped[list] = mapped_column(JSON, default=list)
+    checks: Mapped[list] = mapped_column(JSON, default=list)
+    confirmed_findings: Mapped[list] = mapped_column(JSON, default=list)
+    unresolved_hypotheses: Mapped[list] = mapped_column(JSON, default=list)
+    residual_risks: Mapped[list] = mapped_column(JSON, default=list)
+    failed_checks: Mapped[list] = mapped_column(JSON, default=list)
+    recommended_actions: Mapped[list] = mapped_column(JSON, default=list)
+    verification_status: Mapped[str] = mapped_column(String(24), default="unverified")
+    data_exposure: Mapped[str] = mapped_column(String(16), default="undetermined")
+    data_exposure_evidence: Mapped[list] = mapped_column(JSON, default=list)
+    incomplete_justification: Mapped[str] = mapped_column(Text, default="")
+    justified_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    ran_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class HuntSession(Base):
+    __tablename__ = "hunt_sessions"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id"), index=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    indicators: Mapped[list] = mapped_column(JSON)
+    window_start: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    window_end: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    expected_sources: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(12), default="planned")
+    assessment: Mapped[str] = mapped_column(String(48), default="not_run")
+    results: Mapped[dict] = mapped_column(JSON, default=dict)
+    coverage_limitations: Mapped[list] = mapped_column(JSON, default=list)
+    confirmed_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    confirm_rationale: Mapped[str] = mapped_column(Text, default="")
+    confirm_evidence_ids: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    ran_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class RootCauseAnalysis(Base):
+    __tablename__ = "root_cause_analyses"
+    __table_args__ = (UniqueConstraint("org_id", "incident_id", "version"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    supersedes_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    status: Mapped[str] = mapped_column(String(12), default="draft")  # draft|reviewed|approved
+    author_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    causes: Mapped[list] = mapped_column(JSON, default=list)
+    five_whys: Mapped[list] = mapped_column(JSON, default=list)
+    attack_chain: Mapped[list] = mapped_column(JSON, default=list)
+    root_cause_status: Mapped[str] = mapped_column(String(16), default="undetermined")
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    reviewed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    approved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
