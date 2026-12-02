@@ -58,7 +58,7 @@ def create_action(session: Session, actor: User, incident_id: uuid.UUID, *, titl
                   responsible_team: str = "", approver_id: uuid.UUID | None = None,
                   due_at: dt.datetime | None = None, implementation_plan: str = "", acceptance_criteria: str = "",
                   verification_procedure: str = "", factors: Factors | None = None,
-                  auto_generated: bool = False) -> RemediationAction:
+                  auto_generated: bool = False, source_ref: str | None = None) -> RemediationAction:
     inc = get_incident(session, actor, incident_id)
     _require(session, actor, "remediation.create", "incident", inc.id)
     if Role(actor.role) == Role.AGENT and (owner_id or approver_id):
@@ -88,7 +88,7 @@ def create_action(session: Session, actor: User, incident_id: uuid.UUID, *, titl
         responsible_team=responsible_team, approver_id=approver_id, due_at=due_at,
         implementation_plan=implementation_plan, acceptance_criteria=acceptance_criteria,
         verification_procedure=verification_procedure,
-        status=(RStatus.ASSIGNED if owner_id else RStatus.OPEN).value, created_by=actor.id)
+        status=(RStatus.ASSIGNED if owner_id else RStatus.OPEN).value, created_by=actor.id, source_ref=source_ref)
     session.add(a)
     session.flush()
     _log(session, actor, a, "remediation.created", {"title": title, "priority": int(prio),
