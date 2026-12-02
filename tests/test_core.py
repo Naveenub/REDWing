@@ -111,6 +111,10 @@ def test_closure_requires_full_checklist(session, world):
         svc.transition(session, cmd, inc.id, st)
     with pytest.raises(svc.Conflict):
         svc.transition(session, cmd, inc.id, Stage.CLOSED)
+    from tests.inspection_helpers import justify_inspection
+    with pytest.raises(svc.Conflict, match="inspection"):
+        svc.set_closure_check(session, cmd, inc.id, "post_incident_inspection_done_or_justified", True)
+    justify_inspection(session, world, inc)
     for k in CLOSURE_CHECKS:
         svc.set_closure_check(session, cmd, inc.id, k, True)
     assert svc.transition(session, cmd, inc.id, Stage.CLOSED).stage == "closed"
