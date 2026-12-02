@@ -33,14 +33,23 @@ Release 1, increment 1: backend governance core. Greenfield. Python / FastAPI / 
 | Verification: independent verifier, passing checks cite post-implementation evidence the owner did not supply, failure reopens + escalates, append-only attempt log | Implemented, tested |
 | Risk acceptance: owner, justification, compensating controls, review date <= 365d, admin-only for critical, expiry sweep reopens | Implemented, tested |
 | Overdue escalation (audited, 24h cooldown), closure guard for unowned/undated critical actions, metrics from persisted rows | Implemented, tested |
-| Alembic migrations 0001-0003 | Verified on SQLite only |
+| Post-incident inspection: 7 categories / 47 catalogued checks, pass only on fresh positive telemetry (absence = inconclusive), residual risks, humans-only completion, approved-incompleteness path | Implemented, tested |
+| Inspection findings -> remediation actions (failed = category action, unverified = telemetry-gap action), idempotent; closure checklist item gated on inspections | Implemented, tested |
+| Residual threat hunting: retrospective window, org-scoped IOC search, baseline vs additional hits (other incident / new entity / after containment), declared-source coverage, four evidence-based assessments, human-only confirmation that reopens closed incidents | Implemented, tested |
+| Root cause analysis: typed causes (root / contributing / trigger / detection gap / response gap / unconfirmed), correlation never accepted as cause, evidence-bound MITRE tags, Five Whys, attack chain, competing hypotheses, versioned and immutable after review, author-independent review/approval | Implemented, tested |
+| Attack timeline from evidence-carried ATT&CK tags | Implemented, tested |
+| Alembic migrations 0001-0004 | Verified on SQLite only |
 | Execution adapter | SIMULATED dry-run only |
 | Auth | SIMULATED (X-User-Id header, dev mode) |
 | DB-level append-only triggers, Postgres RLS, PostgreSQL run, Docker build | Planned / not verified here |
 | OIDC, org-level severity config, agent conflict preservation, outstanding-risk/milestone/escalation-contact records | Planned |
-| Detection engineering, connectors, post-incident inspection, residual hunting, RCA, reports, lessons learned, automated verification checks, frontend, Helm/K8s, OTel | Planned |
+| Detection engineering, connectors, reports (executive/technical/forensic/PIR/management/regulatory), lessons learned and cross-incident trends, automated verification checks, post-incident analytics dashboard, frontend, Helm/K8s, OTel | Planned |
 
 ## Known limitations
+- Inspections evaluate telemetry already recorded as evidence (`inspect.<category>.<check>.pass|fail`); the platform does not itself inspect cloud, identity or endpoint systems until connectors exist.
+- Hunting matches indicators by entity equality or substring over evidence ingested into this platform only; obfuscated indicators and un-ingested telemetry are not covered, and every run lists these limitations.
+- The RCA is authored and validated, not auto-generated; no model proposes causes in this release.
+- One inspection satisfies the closure gate; scope adequacy is the commander's judgement.
 - Escalation is recorded (audit + counters) but no notification is delivered; stakeholder directory is planned.
 - Auto-generated actions carry a provisional priority (never CRITICAL) until a human assesses factors.
 - Verification checks are recorded results with cited evidence; the platform does not itself run the checks.
