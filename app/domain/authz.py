@@ -23,6 +23,17 @@ PERMISSIONS: dict[str, set[Role]] = {
     "handoff.initiate": {R.COMMANDER, R.ADMIN},
     "handoff.acknowledge": {R.COMMANDER, R.ADMIN},
     "agent.run": {R.ANALYST, R.COMMANDER, R.ADMIN},    
+    "remediation.create": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "remediation.assign": {R.COMMANDER, R.ADMIN},
+    "remediation.assess": {R.ANALYST, R.COMMANDER, R.ADMIN},
+    "remediation.update": {R.ANALYST, R.COMMANDER, R.ADMIN},  # owner-level work; AGENT deliberately absent
+    "remediation.approve": {R.APPROVER, R.COMMANDER, R.ADMIN},
+    "remediation.verify": {R.ANALYST, R.APPROVER, R.COMMANDER, R.ADMIN, R.AGENT},
+    "remediation.close": {R.APPROVER, R.COMMANDER, R.ADMIN},
+    "remediation.reopen": {R.COMMANDER, R.ADMIN},
+    "remediation.sweep": {R.COMMANDER, R.ADMIN},
+    "risk.accept": {R.APPROVER, R.COMMANDER, R.ADMIN},
+    "risk.accept_critical": {R.ADMIN},
 }
 
 
