@@ -34,6 +34,15 @@ PERMISSIONS: dict[str, set[Role]] = {
     "remediation.sweep": {R.COMMANDER, R.ADMIN},
     "risk.accept": {R.APPROVER, R.COMMANDER, R.ADMIN},
     "risk.accept_critical": {R.ADMIN},
+    "inspection.create": {R.COMMANDER, R.ADMIN},
+    "inspection.run": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},  # read-only evaluation
+    "inspection.complete": {R.ANALYST, R.COMMANDER, R.ADMIN},  # humans only
+    "inspection.justify": {R.COMMANDER, R.ADMIN},
+    "hunt.run": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},  # read-only search
+    "hunt.confirm": {R.COMMANDER, R.ADMIN},
+    "rca.write": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "rca.review": {R.ANALYST, R.COMMANDER, R.ADMIN},
+    "rca.approve": {R.COMMANDER, R.ADMIN},
 }
 
 
