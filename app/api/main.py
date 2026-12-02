@@ -219,3 +219,7 @@ def audit_verify(u: User = Depends(current_user), s: Session = Depends(get_sessi
 from app.api.coordination import router as coordination_router  # noqa: E402
 
 app.include_router(coordination_router)
+
+from app.api.remediation import router as remediation_router  # noqa: E402
+
+app.include_router(remediation_router)
