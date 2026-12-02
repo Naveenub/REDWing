@@ -374,6 +374,10 @@ def test_critical_actions_block_incident_closure_until_owned_and_dated(session, 
     svc.approve_action(session, world["approver"], act.id)
     for st in (Stage.CONTAINING, Stage.ERADICATION, Stage.RECOVERY, Stage.VALIDATION, Stage.CLOSURE_REVIEW):
         svc.transition(session, cmd, inc.id, st)
+    from tests.inspection_helpers import justify_inspection
+    with pytest.raises(svc.Conflict, match="inspection"):
+        svc.set_closure_check(session, cmd, inc.id, "post_incident_inspection_done_or_justified", True)
+    justify_inspection(session, world, inc)      
     for k in CLOSURE_CHECKS:
         svc.set_closure_check(session, cmd, inc.id, k, True)
     r = rem.create_action(session, cmd, inc.id, title="Rotate all keys", description="d", category=Category.IDENTITY,
