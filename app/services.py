@@ -142,6 +142,11 @@ def set_closure_check(session: Session, actor: User, incident_id: uuid.UUID, key
     _require(session, actor, "closure.check", "incident", inc.id)
     if key not in CLOSURE_CHECKS:
         raise Invalid(f"unknown closure check {key}")
+    if key == "post_incident_inspection_done_or_justified" and value:
+        from app.inspection import inspection_gate  # local import: inspection depends on this module
+        problem = inspection_gate(session, inc)
+        if problem:
+            raise Conflict(problem)
     inc.closure_checklist = {**inc.closure_checklist, key: value}
     audit.record(session, actor.org_id, actor.id, "incident.closure_check", "incident", inc.id,
                  {"key": key, "value": value})
