@@ -124,6 +124,10 @@ def transition(session: Session, actor: User, incident_id: uuid.UUID, to: Stage,
         missing = [k for k in CLOSURE_CHECKS if not inc.closure_checklist.get(k)]
         if missing:
             raise Conflict(f"closure checklist incomplete: {missing}")
+        from app.remediation import closure_blockers  # local import: remediation depends on this module
+        blockers = closure_blockers(session, inc)
+        if blockers:
+            raise Conflict(f"critical remediation actions lack an owner or deadline: {blockers}")
     session.add(IncidentTransition(org_id=actor.org_id, incident_id=inc.id, from_stage=src.value,
                                    to_stage=to.value, actor_id=actor.id, reason=reason))
     inc.stage = to.value
