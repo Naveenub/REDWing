@@ -267,3 +267,78 @@ class AgentRecommendation(Base):
 for _cls in (Decision,):
     event.listen(_cls, "before_update", _immutable)
     event.listen(_cls, "before_delete", _immutable)
+
+
+class RemediationAction(Base):
+    __tablename__ = "remediation_actions"
+    __table_args__ = (UniqueConstraint("org_id", "incident_id", "finding_id"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id"), index=True)
+    finding_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    title: Mapped[str] = mapped_column(String(300))
+    description: Mapped[str] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(String(48))
+    business_justification: Mapped[str] = mapped_column(Text)
+    auto_generated: Mapped[bool] = mapped_column(Boolean, default=False)
+    evidence_ids: Mapped[list] = mapped_column(JSON, default=list)
+    factors: Mapped[dict] = mapped_column(JSON, default=dict)
+    score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    priority: Mapped[int] = mapped_column(Integer, index=True)
+    priority_rationale: Mapped[dict] = mapped_column(JSON, default=dict)
+    priority_provisional: Mapped[bool] = mapped_column(Boolean, default=False)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    responsible_team: Mapped[str] = mapped_column(String(200), default="")
+    approver_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    due_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    dependencies: Mapped[list] = mapped_column(JSON, default=list)
+    implementation_plan: Mapped[str] = mapped_column(Text, default="")
+    acceptance_criteria: Mapped[str] = mapped_column(Text, default="")
+    verification_procedure: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(24), index=True)
+    blocked_reason: Mapped[str] = mapped_column(Text, default="")
+    completion_evidence: Mapped[list] = mapped_column(JSON, default=list)
+    implemented_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    plan_approved_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    plan_approved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verified_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    closure_approved_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    closure_approved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    closure_comment: Mapped[str] = mapped_column(Text, default="")
+    escalated_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    escalation_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+
+
+class ActionVerification(Base):
+    """Append-only record of every verification attempt and the checks behind it."""
+
+    __tablename__ = "action_verifications"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    action_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("remediation_actions.id"), index=True)
+    verifier_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    passed: Mapped[bool] = mapped_column(Boolean)
+    checks: Mapped[list] = mapped_column(JSON)
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RiskAcceptance(Base):
+    __tablename__ = "risk_acceptances"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    action_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("remediation_actions.id"), index=True)
+    risk_owner_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    approved_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    justification: Mapped[str] = mapped_column(Text)
+    compensating_controls: Mapped[list] = mapped_column(JSON)
+    review_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(12), default="active")  # active|expired
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+for _cls in (ActionVerification,):
+    event.listen(_cls, "before_update", _immutable)
+    event.listen(_cls, "before_delete", _immutable)
