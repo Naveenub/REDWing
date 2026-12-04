@@ -227,3 +227,7 @@ app.include_router(remediation_router)
 from app.api.postincident import router as postincident_router  # noqa: E402
 
 app.include_router(postincident_router)
+
+from app.api.reports import router as reports_router  # noqa: E402
+
+app.include_router(reports_router)
