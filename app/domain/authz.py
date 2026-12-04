@@ -43,6 +43,16 @@ PERMISSIONS: dict[str, set[Role]] = {
     "rca.write": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
     "rca.review": {R.ANALYST, R.COMMANDER, R.ADMIN},
     "rca.approve": {R.COMMANDER, R.ADMIN},
+    "report.read": {R.VIEWER, R.ANALYST, R.COMMANDER, R.APPROVER, R.ADMIN, R.AGENT, R.COMPLIANCE},
+    "report.generate": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "report.review": {R.ANALYST, R.COMMANDER, R.ADMIN, R.COMPLIANCE},
+    "report.approve": {R.COMMANDER, R.ADMIN},
+    "report.approve_regulatory": {R.COMPLIANCE},  # legal/privacy/compliance only; admins cannot
+    "lesson.record": {R.ANALYST, R.COMMANDER, R.ADMIN},
+    "improvement.suggest": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
+    "improvement.create": {R.COMMANDER, R.ADMIN},
+    "improvement.update": {R.ANALYST, R.COMMANDER, R.ADMIN},
+    "analytics.read": {R.ANALYST, R.COMMANDER, R.APPROVER, R.ADMIN, R.COMPLIANCE},    
 }
 
 
