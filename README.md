@@ -2,6 +2,50 @@
 
 Release 1, increment 1: backend governance core. Greenfield. Python / FastAPI / SQLAlchemy / Alembic.
 
+## 1. Vision and scope
+
+REDWing is intended to become an operational command layer between security telemetry, responders and stakeholders: it tracks an incident from alert to closure and keeps the evidence, decisions, approvals and follow-up actions that justify each step. It supports an authorized human Incident Commander and does not replace one. Every material decision, approval and state change is made by a named human and recorded.
+
+What exists today is a **governance and records backend**, not an autonomous responder. It has no alert ingestion, no connectors to SIEM/EDR/cloud/identity systems, no LLM, no playbooks, no live notifications and no frontend. The agents are deterministic simulations behind a real orchestrator and permission boundary (see section 3).
+
+Scope against the 15 duties in the product brief. States use one vocabulary: **Implemented** (working, tested), **Partial** (some of the duty works, gaps named), **Simulated** (rule-based stand-in, no model or live system), **Planned** (no working code).
+
+| # | Duty | State | What exists today |
+|---|---|---|---|
+| 1 | Understand incoming security alerts | Planned | Evidence is added through the API by a user. No alert intake, parsing or alert-to-incident path. Evidence text is screened for instruction-like content |
+| 2 | Correlate evidence across security systems | Simulated | Rule-based agent marks an entity corroborated when 2+ source systems report it; hunting searches ingested evidence by indicator equality/substring. No connectors, no model-driven correlation |
+| 3 | Create and classify incidents | Partial | Humans create incidents with a category and move them through the lifecycle. No automatic creation or classification from alerts |
+| 4 | Establish severity, scope and response objectives | Partial | Configurable severity model with floors, no auto-downgrade and audited override. Scope (affected systems/accounts) and response objectives are not recorded as incident fields; workstreams carry an objective |
+| 5 | Separate confirmed facts from assumptions and hypotheses | Implemented | Finding kinds enforced; confirmed/corroborated need cited evidence; agents cannot assert confirmed |
+| 6 | Assign investigation workstreams and owners | Implemented | Workstreams and tasks require a human owner. The command agent only recommends workstreams |
+| 7 | Recommend containment and recovery strategies | Partial | Containment: rule-based recommendations per corroborated entity (simulated agent), each needing human approval. Recovery recommendations are not generated |
+| 8 | Track decisions, approvals, actions and outcomes | Implemented | Append-only decisions, approvals with dual authorization for level 3, hash-chained audit. Action execution is a simulated dry run and post-execution verification is not implemented |
+| 9 | Coordinate responders across teams and time zones | Partial | Handoff snapshots with named-incoming-commander acknowledgement and history. No notification delivery, stakeholder directory or escalation contacts |
+| 10 | Maintain a continuously updated incident timeline | Partial | Lifecycle transition history, attack timeline from evidence-carried ATT&CK tags and report milestones. No unified live timeline of all incident events |
+| 11 | Generate stakeholder communications | Partial | Executive, technical, forensic, PIR, management-action and regulatory-impact reports from persisted records. No interim status updates, notifications or model-drafted messages |
+| 12 | Identify telemetry and detection gaps | Partial | Unverified inspection checks become telemetry-gap actions; RCA records detection-gap causes; analytics counts them. No detection inventory, coverage matrix or rule testing |
+| 13 | Generate post-incident reviews | Implemented | PIR built only from recorded data, with missing information listed. RCA is human-authored and validated, not model-generated |
+| 14 | Track remediation actions through completion | Implemented | Findings become actions; implemented, verified and closed are separate states with independent verification, risk acceptance and overdue escalation |
+| 15 | Improve readiness through exercises and validated playbooks | Planned | No playbook or exercise records. "playbook" and "exercise" exist only as improvement-type labels in lessons learned |
+
+Five duties are Implemented, eight Partial or Simulated, two Planned. Section 3 gives the capability-level status.
+
+## 2. Design principles
+
+Each principle is listed with the mechanism that enforces it today. Where enforcement is incomplete, that is stated.
+
+| Principle | Enforced by | Gaps |
+|---|---|---|
+| Evidence before conclusions | Confirmed and corroborated findings require evidence ids; corroborated needs 2 sources; reports tag every item fact / corroborated / hypothesis / unknown | Source independence is judged by source-system name only |
+| Human accountability | Tasks, decisions, approvals, verification and closure are human-only; agents cannot approve, execute or change stage; no self-approval; every incident needs a commander and a severity to be declared | Handoff snapshots omit several records (see section 4) |
+| Default-deny, least privilege | RBAC denies unless granted and audits denials; agents get a per-agent tool allowlist with action levels fixed in code | Auth is a simulated header in dev mode; OIDC is Planned |
+| Graded actions | Levels 0-3; approval expiry; idempotency keys; dual authorization and a rollback plan for level 3; agents cannot request level 3 | Execution is a simulated dry run; post-execution verification is not implemented |
+| Immutable, attributable history | Hash-chained audit log per org with verify endpoint; evidence stored with SHA-256 and append-only at the ORM layer | Not enforced at database level (triggers Planned); chain append is not serialized under concurrent writers |
+| Untrusted input stays data | Heuristic injection screen withholds suspect text from agents; tainted evidence cannot corroborate or justify actions; agent output is schema-validated (extra fields rejected) | Screening is heuristic; the guarantee is the capability boundary, tested only against simulated backends, not a real LLM |
+| Never fabricate | Reports are built from persisted rows and list gaps as missing_information; "data exposure confirmed" requires an evidence-cited human determination; regulatory reports flag potential obligations and make no determination | Business and customer impact are not modeled |
+| Honest labelling | Implemented / Simulated / Planned / Unsupported used in this README, in code docstrings and on synthetic data (`is_synthetic`) | No labelling mechanism yet in a UI, which does not exist |
+| Read-only integrations by default, preserve forensic evidence | Evidence is canonicalized and never edited in place | No integrations exist; the platform does not collect or preserve evidence itself |
+
 ## Run
     pip install -e ".[dev]"
     pytest -q
@@ -10,7 +54,7 @@ Release 1, increment 1: backend governance core. Greenfield. Python / FastAPI / 
     uvicorn app.api.main:app
     # or: docker compose up --build
 
-## Status
+## 3. Status
 | Capability | State |
 |---|---|
 | Lifecycle state machine + guards (declare, containing, closure checklist 25.10) | Implemented, tested |
@@ -51,7 +95,7 @@ Release 1, increment 1: backend governance core. Greenfield. Python / FastAPI / 
 | OIDC, org-level severity config, agent conflict preservation, outstanding-risk/milestone/escalation-contact records | Planned |
 | Detection engineering, connectors, automated verification checks, frontend (command center, incident workspace, post-incident analytics dashboard), frontend, Helm/K8s, OTel | Planned |
 
-## Known limitations
+## 4. Known limitations
 - Business impact, customer impact, affected jurisdictions and data-subject counts are not modeled; reports list them under missing_information instead of guessing.
 - Reports describe the platform's records; PDF export is a plain text layout, not a designed document.
 - The compliance_legal role is the only approver of regulatory reports; no notification or filing capability exists by design.
