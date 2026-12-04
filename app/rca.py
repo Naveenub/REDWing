@@ -42,6 +42,7 @@ class Cause(Strict):
     control: str | None = None  # control that failed (control failure analysis)
     unknowns: list[str] = []
     alternatives: list[str] = []  # competing explanations preserved
+    theme: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9:_-]{2,60}$")  # recurrence key across incidents
 
 
 class WhyStep(Strict):
