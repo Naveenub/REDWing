@@ -38,14 +38,23 @@ Release 1, increment 1: backend governance core. Greenfield. Python / FastAPI / 
 | Residual threat hunting: retrospective window, org-scoped IOC search, baseline vs additional hits (other incident / new entity / after containment), declared-source coverage, four evidence-based assessments, human-only confirmation that reopens closed incidents | Implemented, tested |
 | Root cause analysis: typed causes (root / contributing / trigger / detection gap / response gap / unconfirmed), correlation never accepted as cause, evidence-bound MITRE tags, Five Whys, attack chain, competing hypotheses, versioned and immutable after review, author-independent review/approval | Implemented, tested |
 | Attack timeline from evidence-carried ATT&CK tags | Implemented, tested |
-| Alembic migrations 0001-0004 | Verified on SQLite only |
+| Reporting engine: executive, technical, forensic, PIR, management-action and regulatory-impact reports built only from persisted records; every item tagged fact / corroborated / hypothesis / unknown; gaps listed as missing_information; evidence integrity re-verified at generation | Implemented, tested |
+| Report governance: draft -> reviewed -> approved, author-independent review and approval, immutable after review (revision = new version), regulatory reports approvable only by the compliance_legal role | Implemented, tested |
+| Exports: Markdown, JSON, PDF (plain-text layout), CSV action register; each carries incident id, version, timestamp, author, approval status, source refs, revision trail | Implemented, tested |
+| Data-exposure wording: "confirmed" only from an evidence-cited human determination; regulatory report flags potential obligations for review and states no determination or notification was made | Implemented, tested |
+| Lessons learned: recorded observations feed the PIR; improvements need a human owner, priority, target date and valid source refs; suggestions computed from recorded signals (never written by agents); recurrence tracked across incidents | Implemented, tested |
+| Post-incident analytics feed (incidents closed/reopened, inspections, corrective actions, recurring root causes, detection gaps, repeat-incident trends) with synthetic labelling | Implemented, tested (API only) |
+| Alembic migrations 0001-0005 | Verified on SQLite only |
 | Execution adapter | SIMULATED dry-run only |
 | Auth | SIMULATED (X-User-Id header, dev mode) |
 | DB-level append-only triggers, Postgres RLS, PostgreSQL run, Docker build | Planned / not verified here |
 | OIDC, org-level severity config, agent conflict preservation, outstanding-risk/milestone/escalation-contact records | Planned |
-| Detection engineering, connectors, reports (executive/technical/forensic/PIR/management/regulatory), lessons learned and cross-incident trends, automated verification checks, post-incident analytics dashboard, frontend, Helm/K8s, OTel | Planned |
+| Detection engineering, connectors, automated verification checks, frontend (command center, incident workspace, post-incident analytics dashboard), frontend, Helm/K8s, OTel | Planned |
 
 ## Known limitations
+- Business impact, customer impact, affected jurisdictions and data-subject counts are not modeled; reports list them under missing_information instead of guessing.
+- Reports describe the platform's records; PDF export is a plain text layout, not a designed document.
+- The compliance_legal role is the only approver of regulatory reports; no notification or filing capability exists by design.
 - Inspections evaluate telemetry already recorded as evidence (`inspect.<category>.<check>.pass|fail`); the platform does not itself inspect cloud, identity or endpoint systems until connectors exist.
 - Hunting matches indicators by entity equality or substring over evidence ingested into this platform only; obfuscated indicators and un-ingested telemetry are not covered, and every run lists these limitations.
 - The RCA is authored and validated, not auto-generated; no model proposes causes in this release.
