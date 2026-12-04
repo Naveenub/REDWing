@@ -8,6 +8,7 @@ class Role(str, Enum):
     APPROVER = "approver"
     ADMIN = "security_admin"
     AGENT = "agent"  # service identity; can never approve or transition
+    COMPLIANCE = "compliance_legal"  # legal/privacy/compliance reviewer; only role that approves regulatory reports
 
 
 class Stage(str, Enum):
