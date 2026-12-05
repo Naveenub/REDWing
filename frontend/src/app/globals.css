@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+:root { color-scheme: light dark; }
+body { background: Canvas; color: CanvasText; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
