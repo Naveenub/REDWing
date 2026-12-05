@@ -47,6 +47,7 @@ Each principle is listed with the mechanism that enforces it today. Where enforc
 | Read-only integrations by default, preserve forensic evidence | Evidence is canonicalized and never edited in place | No integrations exist; the platform does not collect or preserve evidence itself |
 
 ## Run
+    # API
     pip install -e ".[dev]"
     pytest -q
     alembic upgrade head
@@ -54,7 +55,14 @@ Each principle is listed with the mechanism that enforces it today. Where enforc
     uvicorn app.api.main:app
     # or: docker compose up --build
 
-## 3. Status
+## 3. Web UI
+    cd frontend && npm ci && npm run dev        # http://localhost:3000, proxies /api/* to REDWING_API_URL (default http://127.0.0.1:8000)
+    npm run typecheck && npm test               # 31 component/contract tests
+    python -m app.cli export-contracts          # regenerate UI permission/lifecycle mirrors after changing authz or lifecycle rules
+    python e2e/run_e2e.py                       # real API + built UI + headless Chromium + axe scans (needs: pip install playwright; npm run build)
+Sign in with a user id printed by `python -m app.cli` (SIMULATED auth; every page says so).
+
+## 4. Status
 | Capability | State |
 |---|---|
 | Lifecycle state machine + guards (declare, containing, closure checklist 25.10) | Implemented, tested |
@@ -88,14 +96,21 @@ Each principle is listed with the mechanism that enforces it today. Where enforc
 | Data-exposure wording: "confirmed" only from an evidence-cited human determination; regulatory report flags potential obligations for review and states no determination or notification was made | Implemented, tested |
 | Lessons learned: recorded observations feed the PIR; improvements need a human owner, priority, target date and valid source refs; suggestions computed from recorded signals (never written by agents); recurrence tracked across incidents | Implemented, tested |
 | Post-incident analytics feed (incidents closed/reopened, inspections, corrective actions, recurring root causes, detection gaps, repeat-incident trends) with synthetic labelling | Implemented, tested (API only) |
+| Web UI (Next.js 16 / React 19 / TypeScript / Tailwind 4): Command Center, incident workspace (12 tabs), post-incident analytics; same-origin `/api` proxy, no CORS surface | Implemented; 31 component tests, real-browser E2E against the live API |
+| UI permission hints generated from the backend rules; a backend test fails if they drift | Implemented, tested |
+| Accessibility: skip link, labelled forms, roving-focus tabs, text-carrying badges; axe-core (WCAG 2.0/2.1 A+AA) clean on login, command center, incident overview, containment, analytics | Verified in E2E |
 | Alembic migrations 0001-0005 | Verified on SQLite only |
 | Execution adapter | SIMULATED dry-run only |
 | Auth | SIMULATED (X-User-Id header, dev mode) |
 | DB-level append-only triggers, Postgres RLS, PostgreSQL run, Docker build | Planned / not verified here |
 | OIDC, org-level severity config, agent conflict preservation, outstanding-risk/milestone/escalation-contact records | Planned |
-| Detection engineering, connectors, automated verification checks, frontend (command center, incident workspace, post-incident analytics dashboard), frontend, Helm/K8s, OTel | Planned |
+| Detection engineering, connectors, automated verification checks, OIDC, UI forms for plan approval / verification / risk acceptance / RCA authoring / improvement adoption / evidence ingestion, detection-engineering and playbook UIs (no backend yet), frontend, Helm/K8s, OTel | Planned |
 
-## 4. Known limitations
+## 5. Known limitations
+- The UI covers read views plus the main command actions (lifecycle, severity, findings, approvals, workstreams, decisions, handoffs, reports, lessons). Plan approval, verification, risk acceptance, RCA authoring and improvement adoption are API-only for now.
+- Detection engineering and playbook pages state that they are not implemented; there is no backend for them and no mock data.
+- UI authorization hints are generated from the server table; the server remains the only authority and its refusals are shown verbatim.
+- Frontend Docker image, compose `web` service and the GitHub Actions jobs were written but not executed here; the build, tests and E2E were run locally.
 - Business impact, customer impact, affected jurisdictions and data-subject counts are not modeled; reports list them under missing_information instead of guessing.
 - Reports describe the platform's records; PDF export is a plain text layout, not a designed document.
 - The compliance_legal role is the only approver of regulatory reports; no notification or filing capability exists by design.
