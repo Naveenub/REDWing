@@ -18,4 +18,12 @@ def seed() -> None:
 
 
 if __name__ == "__main__":
-    seed()
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] == "export-contracts":
+        from app import contracts
+
+        contracts.write()
+        print("wrote frontend/src/lib/*.generated.json")
+    else:
+        seed()
