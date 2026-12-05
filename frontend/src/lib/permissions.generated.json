@@ -1,0 +1,264 @@
+{
+  "roles": [
+    "viewer",
+    "analyst",
+    "incident_commander",
+    "approver",
+    "security_admin",
+    "agent",
+    "compliance_legal"
+  ],
+  "permissions": {
+    "action.approve": [
+      "approver",
+      "incident_commander",
+      "security_admin"
+    ],
+    "action.approve_l3": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "action.execute": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "action.request": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "agent.run": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "analytics.read": [
+      "analyst",
+      "approver",
+      "compliance_legal",
+      "incident_commander",
+      "security_admin"
+    ],
+    "audit.verify": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "closure.check": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "decision.record": [
+      "approver",
+      "incident_commander",
+      "security_admin"
+    ],
+    "evidence.add": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "finding.add": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "handoff.acknowledge": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "handoff.initiate": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "hunt.confirm": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "hunt.run": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "improvement.create": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "improvement.suggest": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "improvement.update": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "incident.assign_commander": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "incident.create": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "incident.read": [
+      "agent",
+      "analyst",
+      "approver",
+      "incident_commander",
+      "security_admin",
+      "viewer"
+    ],
+    "incident.severity": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "incident.severity_override": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "inspection.complete": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "inspection.create": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "inspection.justify": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "inspection.run": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "lesson.record": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "rca.approve": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "rca.review": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "rca.write": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.approve": [
+      "approver",
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.assess": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.assign": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.close": [
+      "approver",
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.create": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.reopen": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.sweep": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.update": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "remediation.verify": [
+      "agent",
+      "analyst",
+      "approver",
+      "incident_commander",
+      "security_admin"
+    ],
+    "report.approve": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "report.approve_regulatory": [
+      "compliance_legal"
+    ],
+    "report.generate": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "report.read": [
+      "agent",
+      "analyst",
+      "approver",
+      "compliance_legal",
+      "incident_commander",
+      "security_admin",
+      "viewer"
+    ],
+    "report.review": [
+      "analyst",
+      "compliance_legal",
+      "incident_commander",
+      "security_admin"
+    ],
+    "risk.accept": [
+      "approver",
+      "incident_commander",
+      "security_admin"
+    ],
+    "risk.accept_critical": [
+      "security_admin"
+    ],
+    "task.create": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "task.update": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "workstream.create": [
+      "incident_commander",
+      "security_admin"
+    ]
+  }
+}
