@@ -1,0 +1,61 @@
+{
+  "transitions": {
+    "alert_received": [
+      "triage"
+    ],
+    "triage": [
+      "declared",
+      "dismissed"
+    ],
+    "dismissed": [],
+    "declared": [
+      "investigating"
+    ],
+    "investigating": [
+      "containment_planned"
+    ],
+    "containment_planned": [
+      "containing",
+      "investigating"
+    ],
+    "containing": [
+      "eradication"
+    ],
+    "eradication": [
+      "recovery"
+    ],
+    "recovery": [
+      "validation"
+    ],
+    "validation": [
+      "closure_review",
+      "investigating"
+    ],
+    "closure_review": [
+      "closed",
+      "investigating"
+    ],
+    "closed": [
+      "reopened"
+    ],
+    "reopened": [
+      "investigating"
+    ]
+  },
+  "analystStages": [
+    "dismissed",
+    "triage"
+  ],
+  "closureChecks": [
+    "commander_reviewed",
+    "containment_documented",
+    "recovery_documented",
+    "residual_risks_recorded",
+    "post_incident_inspection_done_or_justified",
+    "required_reports_generated",
+    "critical_actions_have_owners_and_deadlines",
+    "stakeholder_approvals_recorded",
+    "final_status_communicated",
+    "closure_decision_recorded"
+  ]
+}
