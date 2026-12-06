@@ -18,6 +18,7 @@ FRONT = Path(os.environ.get("FRONTEND_DIR", ROOT / "frontend")).resolve()
 SHOTS = Path(os.environ["SHOTS"]) if os.environ.get("SHOTS") else None
 API, WEB = "http://127.0.0.1:8000", "http://127.0.0.1:3100"
 procs: list[subprocess.Popen] = []
+FAILED: list[str] = []  # API responses >= 400 seen by the browser; printed when a run fails
 
 
 def wait(url: str, secs: int = 60):
@@ -93,6 +94,7 @@ def main():
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("response", lambda r: FAILED.append(f"{r.status} {r.request.method} {r.url}") if r.status >= 400 and "/api/" in r.url else None)
 
             page.goto(WEB + "/")
             expect(page).to_have_url(WEB + "/login")
@@ -192,10 +194,36 @@ def main():
             body = Path(dl.value.path()).read_text()
             assert "Incident ID" in body and "DRAFT (NOT APPROVED)" in body and "SYNTHETIC" in body
             print("ok: report generated from records and downloaded with auth (Markdown)")
+            page.goto(WEB + "/detection")
+            expect(page.get_by_role("heading", name="Detection engineering")).to_be_visible()
+            table = page.get_by_role("table", name="Detection coverage by domain")
+            expect(table.get_by_role("row")).to_have_count(9)  # header + 8 domains
+            expect(page.get_by_text("okta (degraded)").first).to_be_visible()
+            axe(page, "detection coverage")
+            page.get_by_role("tab", name="Rules").click()
+            row = page.get_by_role("row", name="e2e-admin-signin")
+            expect(row).to_contain_text("unvalidated")
+            row.get_by_role("button", name="Details").click()
+            page.get_by_role("button", name="Run tests").click()
+            expect(page.get_by_role("status").filter(has_text="Tests executed.")).to_be_visible()
+            expect(page.get_by_role("heading", name="e2e-admin-signin: v1 (validated)")).to_be_visible()
+            axe(page, "detection rules")
+            cov = api_get("/detection/coverage", ids["incident_commander"])
+            assert [g["technique"] for g in cov["gaps"]] == ["T1078"] and "okta (degraded)" in cov["gaps"][0]["reasons"][0]
+            page.get_by_role("tab", name="Telemetry").click()
+            page.get_by_label("Status of okta").select_option("active")
+            expect(page.get_by_role("status").filter(has_text="okta marked active.")).to_be_visible()
+            page.get_by_role("tab", name="Coverage matrix").click()
+            expect(page.get_by_text("No gaps against recorded targets")).to_be_visible()
+            cov = api_get("/detection/coverage", ids["incident_commander"])
+            ident = next(m for m in cov["matrix"] if m["domain"] == "identity")
+            assert cov["gaps"] == [] and ident["effective_techniques"] == ["T1078"]
+            print("ok: rule validated by executed synthetic tests; coverage becomes effective only after telemetry is marked active")
+            shot(page, "detection")            
             page.goto(WEB + "/analytics")
             expect(page.get_by_role("heading", name="Post-incident analytics")).to_be_visible()
             axe(page, "analytics")
-            page.goto(WEB + "/detection")
+            page.goto(WEB + "/playbooks")
             expect(page.get_by_text("Not implemented in this release")).to_be_visible()
             page.goto(f"{WEB}/incidents/00000000-0000-0000-0000-000000000000")
             expect(alert(page)).to_contain_text("Incident not found")
@@ -210,6 +238,9 @@ def main():
             assert not errors, errors
             browser.close()
         print("E2E PASSED")
+    except Exception:
+        print("API responses with status >= 400 seen by the browser:", *FAILED, sep="\n  ")
+        raise
     finally:
         for pr in procs:
             pr.terminate()
