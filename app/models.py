@@ -475,3 +475,124 @@ class Improvement(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
     completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class TelemetrySource(Base):
+    __tablename__ = "telemetry_sources"
+    __table_args__ = (UniqueConstraint("org_id", "name"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    domain: Mapped[str] = mapped_column(String(24))
+    status: Mapped[str] = mapped_column(String(10))  # active|degraded|absent, asserted by a human
+    notes: Mapped[str] = mapped_column(Text, default="")
+    updated_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+
+
+class DetectionRule(Base):
+    __tablename__ = "detection_rules"
+    __table_args__ = (UniqueConstraint("org_id", "name"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    format: Mapped[str] = mapped_column(String(16))  # sigma|yara|siem_query|cloud_native
+    domain: Mapped[str] = mapped_column(String(24), index=True)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    status: Mapped[str] = mapped_column(String(10), default="active")  # active|retired
+    retired_reason: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RuleVersion(Base):
+    """Immutable. A change to content or metadata is always a new version."""
+
+    __tablename__ = "rule_versions"
+    __table_args__ = (UniqueConstraint("rule_id", "version"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    rule_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("detection_rules.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    content: Mapped[str] = mapped_column(Text)
+    content_sha256: Mapped[str] = mapped_column(String(64))
+    meta: Mapped[dict] = mapped_column(JSON, default=dict)
+    engine_support: Mapped[str] = mapped_column(String(24))  # supported|unsupported|no_local_engine
+    engine_reasons: Mapped[list] = mapped_column(JSON, default=list)
+    change_note: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class DetectionTest(Base):
+    __tablename__ = "detection_tests"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    rule_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("detection_rules.id"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(10))  # positive|negative
+    event: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class TestRun(Base):
+    __test__ = False  # not a pytest class
+    __tablename__ = "detection_test_runs"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    rule_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("detection_rules.id"), index=True)
+    rule_version_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rule_versions.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    passed: Mapped[bool] = mapped_column(Boolean)
+    test_ids: Mapped[list] = mapped_column(JSON)
+    results: Mapped[list] = mapped_column(JSON)
+    regressions: Mapped[list] = mapped_column(JSON, default=list)
+    ran_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    ran_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AlertFeedback(Base):
+    __tablename__ = "alert_feedback"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    rule_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("detection_rules.id"), index=True)
+    rule_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    disposition: Mapped[str] = mapped_column(String(24))
+    alert_ref: Mapped[str] = mapped_column(String(200))
+    incident_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    recorded_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class MissedDetection(Base):
+    __tablename__ = "missed_detections"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id"), index=True)
+    description: Mapped[str] = mapped_column(Text)
+    technique: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    domain: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    telemetry_available: Mapped[bool] = mapped_column(Boolean)
+    evidence_ids: Mapped[list] = mapped_column(JSON, default=list)
+    recorded_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class CoverageTarget(Base):
+    __tablename__ = "coverage_targets"
+    __table_args__ = (UniqueConstraint("org_id", "domain", "technique"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    domain: Mapped[str] = mapped_column(String(24))
+    technique: Mapped[str] = mapped_column(String(12))
+    priority: Mapped[int] = mapped_column(Integer)
+    rationale: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+for _cls in (RuleVersion, DetectionTest, TestRun, AlertFeedback, MissedDetection):
+    event.listen(_cls, "before_update", _immutable)
+    event.listen(_cls, "before_delete", _immutable)
