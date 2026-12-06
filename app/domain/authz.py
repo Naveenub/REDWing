@@ -52,6 +52,12 @@ PERMISSIONS: dict[str, set[Role]] = {
     "improvement.suggest": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},
     "improvement.create": {R.COMMANDER, R.ADMIN},
     "improvement.update": {R.ANALYST, R.COMMANDER, R.ADMIN},
+    "detection.read": {R.VIEWER, R.ANALYST, R.COMMANDER, R.APPROVER, R.ADMIN, R.AGENT, R.COMPLIANCE},
+    "detection.write": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},  # rules, versions and tests are drafts; agents may author
+    "detection.run_tests": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},  # read-only evaluation of synthetic events
+    "detection.feedback": {R.ANALYST, R.COMMANDER, R.ADMIN},  # dispositions are human judgments
+    "detection.telemetry": {R.ANALYST, R.COMMANDER, R.ADMIN},
+    "detection.manage": {R.COMMANDER, R.ADMIN},  # retire rules, coverage targets
     "analytics.read": {R.ANALYST, R.COMMANDER, R.APPROVER, R.ADMIN, R.COMPLIANCE},    
 }
 
