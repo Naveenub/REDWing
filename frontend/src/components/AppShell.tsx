@@ -9,7 +9,7 @@ import { Loading } from "./ui";
 const NAV = [
   { href: "/", label: "Command Center" },
   { href: "/analytics", label: "Post-incident analytics" },
-  { href: "/detection", label: "Detection engineering (planned)" },
+  { href: "/detection", label: "Detection engineering" },
   { href: "/playbooks", label: "Playbooks (planned)" },
 ];
 
