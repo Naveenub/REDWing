@@ -88,7 +88,7 @@ export function Table({ caption, head, children, empty }: { caption: string; hea
     </div>
   );
 }
-export const Td = ({ children, className = "" }: { children: ReactNode; className?: string }) => <td className={`px-2 py-1.5 align-top ${className}`}>{children}</td>;
+export const Td = ({ children, className = "", ...rest }: { children: ReactNode; className?: string } & Record<string, unknown>) => <td className={`px-2 py-1.5 align-top ${className}`} {...rest}>{children}</td>;
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
