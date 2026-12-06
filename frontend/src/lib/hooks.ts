@@ -9,13 +9,20 @@ export function useFetch<T>(path: string | null) {
   const [loading, setLoading] = useState(path !== null);
   const [tick, setTick] = useState(0);
   const seq = useRef(0);
+  const dataRef = useRef<T | null>(null);
+  const pathRef = useRef(path);
 
   useEffect(() => {
     if (path === null) return;
+    if (pathRef.current !== path) {  // a different resource: do not show the old one
+      pathRef.current = path;
+      dataRef.current = null;
+      setData(null);
+    }
     const mine = ++seq.current;
-    setLoading(true);
+    setLoading(dataRef.current === null);  // a refresh keeps showing current data; only a first load shows "Loading"
     api<T>(path)
-      .then((d) => mine === seq.current && (setData(d), setError(null)))
+      .then((d) => { if (mine === seq.current) { dataRef.current = d; setData(d); setError(null); } })
       .catch((e) => mine === seq.current && setError(e instanceof ApiError ? e : new ApiError(0, String(e))))
       .finally(() => mine === seq.current && setLoading(false));
   }, [path, tick]);
