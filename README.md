@@ -57,7 +57,7 @@ Each principle is listed with the mechanism that enforces it today. Where enforc
 
 ## 3. Web UI
     cd frontend && npm ci && npm run dev        # http://localhost:3000, proxies /api/* to REDWING_API_URL (default http://127.0.0.1:8000)
-    npm run typecheck && npm test               # 31 component/contract tests
+    npm run typecheck && npm test               # 42 component/contract tests
     python -m app.cli export-contracts          # regenerate UI permission/lifecycle mirrors after changing authz or lifecycle rules
     python e2e/run_e2e.py                       # real API + built UI + headless Chromium + axe scans (needs: pip install playwright; npm run build)
 Sign in with a user id printed by `python -m app.cli` (SIMULATED auth; every page says so).
@@ -96,19 +96,28 @@ Sign in with a user id printed by `python -m app.cli` (SIMULATED auth; every pag
 | Data-exposure wording: "confirmed" only from an evidence-cited human determination; regulatory report flags potential obligations for review and states no determination or notification was made | Implemented, tested |
 | Lessons learned: recorded observations feed the PIR; improvements need a human owner, priority, target date and valid source refs; suggestions computed from recorded signals (never written by agents); recurrence tracked across incidents | Implemented, tested |
 | Post-incident analytics feed (incidents closed/reopened, inspections, corrective actions, recurring root causes, detection gaps, repeat-incident trends) with synthetic labelling | Implemented, tested (API only) |
-| Web UI (Next.js 16 / React 19 / TypeScript / Tailwind 4): Command Center, incident workspace (12 tabs), post-incident analytics; same-origin `/api` proxy, no CORS surface | Implemented; 31 component tests, real-browser E2E against the live API |
+| Web UI (Next.js 16 / React 19 / TypeScript / Tailwind 4): Command Center, incident workspace (12 tabs), post-incident analytics; same-origin `/api` proxy, no CORS surface | Implemented; 42 component tests, real-browser E2E against the live API |
 | UI permission hints generated from the backend rules; a backend test fails if they drift | Implemented, tested |
 | Accessibility: skip link, labelled forms, roving-focus tabs, text-carrying badges; axe-core (WCAG 2.0/2.1 A+AA) clean on login, command center, incident overview, containment, analytics | Verified in E2E |
-| Alembic migrations 0001-0005 | Verified on SQLite only |
+| Detection engineering: versioned rule inventory (Sigma, YARA, SIEM-query, cloud-native), immutable versions, content hashes, MITRE mapping, telemetry-source registry | Implemented, tested |
+| Rule validation: a Sigma-subset engine (no user regex, linear-time matching) runs synthetic positive/negative tests; `validated` is derived only from a passing run of the current version covering every current test; edits, new tests or failures invalidate it; regressions against the previous version are reported | Implemented, tested |
+| Synthetic test generation: candidate positive/negative events, each verified by the evaluator before it is offered | Implemented, tested |
+| YARA, SIEM-query and cloud-native rules, and Sigma using regex/aggregation/timeframe/correlation | Inventoried and versioned; can never be validated here (reported as untestable) |
+| Coverage matrix over the eight domains: effective coverage needs a validated rule AND every declared telemetry source marked active; gaps come from coverage targets and techniques observed in incidents, with reasons | Implemented, tested |
+| False-positive tracking, alert quality (no rate claimed below 10 decided alerts), false-negative analysis of missed detections, evidence-based improvement recommendations | Implemented, tested |
+| Detection engineering UI (coverage matrix, rule inventory and details, telemetry registry, recommendations) | Implemented; component tests and real-browser E2E |
+| Alembic migrations 0001-0006 | Verified on SQLite only |
 | Execution adapter | SIMULATED dry-run only |
 | Auth | SIMULATED (X-User-Id header, dev mode) |
 | DB-level append-only triggers, Postgres RLS, PostgreSQL run, Docker build | Planned / not verified here |
 | OIDC, org-level severity config, agent conflict preservation, outstanding-risk/milestone/escalation-contact records | Planned |
-| Detection engineering, connectors, automated verification checks, OIDC, UI forms for plan approval / verification / risk acceptance / RCA authoring / improvement adoption / evidence ingestion, detection-engineering and playbook UIs (no backend yet), frontend, Helm/K8s, OTel | Planned |
+| Connector framework and real SIEM/EDR/cloud/identity integrations, rule deployment to a SIEM, YARA and SIEM-query execution engines, playbooks (backend and UI), automated verification checks, OIDC, UI forms for plan approval / verification / risk acceptance / RCA authoring / improvement adoption / evidence ingestion / coverage targets / alert feedback, Helm/K8s, OTel | Planned |
 
 ## 5. Known limitations
 - The UI covers read views plus the main command actions (lifecycle, severity, findings, approvals, workstreams, decisions, handoffs, reports, lessons). Plan approval, verification, risk acceptance, RCA authoring and improvement adoption are API-only for now.
-- Detection engineering and playbook pages state that they are not implemented; there is no backend for them and no mock data.
+- The playbooks page states that it is not implemented; there is no backend for it and no mock data.
+- Detection rules are never deployed anywhere: the platform inventories, versions and tests them. Telemetry status is asserted by a person, not measured; the registry also shows how many incident events each source has contributed, as context only.
+- Only a safe Sigma subset is executable (contains/startswith/endswith/all, wildcards, null, and/or/not, `1 of`/`all of`). Alert feedback and coverage-target entry are API-only for now.
 - UI authorization hints are generated from the server table; the server remains the only authority and its refusals are shown verbatim.
 - Frontend Docker image, compose `web` service and the GitHub Actions jobs were written but not executed here; the build, tests and E2E were run locally.
 - Business impact, customer impact, affected jurisdictions and data-subject counts are not modeled; reports list them under missing_information instead of guessing.
