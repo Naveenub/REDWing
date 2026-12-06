@@ -235,3 +235,7 @@ app.include_router(reports_router)
 from app.api.ui import router as ui_router  # noqa: E402
 
 app.include_router(ui_router)
+
+from app.api.detection import router as detection_router  # noqa: E402
+
+app.include_router(detection_router)
