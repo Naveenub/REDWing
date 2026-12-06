@@ -53,6 +53,41 @@
       "incident_commander",
       "security_admin"
     ],
+    "detection.feedback": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "detection.manage": [
+      "incident_commander",
+      "security_admin"
+    ],
+    "detection.read": [
+      "agent",
+      "analyst",
+      "approver",
+      "compliance_legal",
+      "incident_commander",
+      "security_admin",
+      "viewer"
+    ],
+    "detection.run_tests": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "detection.telemetry": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
+    "detection.write": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
     "evidence.add": [
       "agent",
       "analyst",
