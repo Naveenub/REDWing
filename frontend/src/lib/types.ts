@@ -63,3 +63,29 @@ export interface Analytics {
   repeat_incident_trends: { by_category: Record<string, number>; repeat_categories: string[] };
   data_classification: { synthetic_incidents: number; total_incidents: number; includes_synthetic: boolean; synthetic_only: boolean };
 }
+
+export interface TelemetryRec { id: string; name: string; domain: string; status: string; notes: string; observed_incident_events: number; last_observed_event: string | null }
+export interface FeedbackStats {
+  counts: Record<string, number>; decided: number; insufficient_data: boolean;
+  false_positive_rate: number | null; precision: number | null; note: string | null;
+}
+export interface RuleRow {
+  id: string; name: string; format: string; domain: string; status: string; version: number; title: string; level: string | null;
+  mitre: string[]; telemetry_sources: string[]; engine_support: string;
+  validation: { status: string; reason: string }; tests: { positive: number; negative: number };
+  last_run: { version: number; passed: boolean; ran_at: string; regressions: number } | null; feedback: FeedbackStats;
+}
+export interface RuleDetail extends Omit<RuleRow, "tests"> {
+  versions: { version: number; sha256: string; engine_support: string; change_note: string; created_at: string; content: string }[];
+  tests: { id: string; name: string; kind: string; event: Record<string, unknown> }[];
+  runs: { id: string; version: number; passed: boolean; ran_at: string; regressions: { name: string; previous_version: number }[];
+    results: { name: string; kind: string; passed: boolean; error: string | null }[] }[];
+}
+export interface CoverageRow { domain: string; technique: string; origin: string; priority: number; incidents: string[]; effective: boolean; reasons: string[]; rule_ids: string[] }
+export interface Coverage {
+  matrix: { domain: string; rules: number; validated: number; failed_or_stale: number; unvalidated_or_incomplete: number; untestable: number;
+    telemetry: Record<string, number>; declared_techniques: string[]; effective_techniques: string[]; gaps: number }[];
+  gaps: CoverageRow[]; covered: CoverageRow[]; note: string;
+}
+export interface Recommendation { type: string; priority_hint: number; title: string; reason: string }
+export interface TestSuggestions { positive: Record<string, unknown>[]; negative: Record<string, unknown>[]; notes: string[] }
