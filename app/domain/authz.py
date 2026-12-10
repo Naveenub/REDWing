@@ -58,6 +58,10 @@ PERMISSIONS: dict[str, set[Role]] = {
     "detection.feedback": {R.ANALYST, R.COMMANDER, R.ADMIN},  # dispositions are human judgments
     "detection.telemetry": {R.ANALYST, R.COMMANDER, R.ADMIN},
     "detection.manage": {R.COMMANDER, R.ADMIN},  # retire rules, coverage targets
+    "connector.read": {R.VIEWER, R.ANALYST, R.COMMANDER, R.APPROVER, R.ADMIN, R.AGENT, R.COMPLIANCE},  # configuration and health only
+    "connector.manage": {R.ADMIN},  # create, enable, disable; agents never reach outbound integrations
+    "connector.sync": {R.ANALYST, R.COMMANDER, R.ADMIN},  # outbound, read-only calls to the source system
+    "telemetry.read": {R.ANALYST, R.COMMANDER, R.ADMIN, R.AGENT},  # raw telemetry is sensitive    
     "analytics.read": {R.ANALYST, R.COMMANDER, R.APPROVER, R.ADMIN, R.COMPLIANCE},    
 }
 
