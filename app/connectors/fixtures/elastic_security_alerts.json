@@ -1,0 +1,170 @@
+{
+  "label": "SYNTHETIC: shaped after the vendor's documented schema for testing. Not captured from any real system or tenant.",
+  "pages": [
+    {
+      "cursor_in": null,
+      "next": null,
+      "events": [
+        {
+          "_index": ".internal.alerts-security.alerts-default-000001",
+          "_id": "e3000001",
+          "sort": [
+            "2026-11-01T12:15:00.000Z",
+            "e3000001"
+          ],
+          "_source": {
+            "@timestamp": "2026-11-01T12:15:00.000Z",
+            "kibana.alert.rule.name": "Possible Brute Force Against Admin Account",
+            "kibana.alert.severity": "high",
+            "kibana.alert.reason": "Possible Brute Force Against Admin Account on jdoe",
+            "user": {
+              "name": "jdoe"
+            },
+            "source": {
+              "ip": "203.0.113.5"
+            },
+            "kibana.alert.rule.threat": [
+              {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                  "name": "Credential Access"
+                },
+                "technique": [
+                  {
+                    "id": "T1110"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "_index": ".internal.alerts-security.alerts-default-000001",
+          "_id": "e3000002",
+          "sort": [
+            "2026-11-01T12:18:00.000Z",
+            "e3000002"
+          ],
+          "_source": {
+            "@timestamp": "2026-11-01T12:18:00.000Z",
+            "kibana.alert.rule.name": "Unusual Process Spawned by Office Application",
+            "kibana.alert.severity": "medium",
+            "kibana.alert.reason": "Unusual Process Spawned by Office Application on ws-17",
+            "host": {
+              "name": "ws-17"
+            },
+            "source": {
+              "ip": "198.51.100.20"
+            },
+            "kibana.alert.rule.threat": [
+              {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                  "name": "Execution"
+                },
+                "technique": [
+                  {
+                    "id": "T1204"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "cursor_in": "[\"2026-11-01T12:18:00.000Z\", \"e3000002\"]",
+      "next": null,
+      "events": [
+        {
+          "_index": ".internal.alerts-security.alerts-default-000001",
+          "_id": "e3000002",
+          "sort": [
+            "2026-11-01T12:18:00.000Z",
+            "e3000002"
+          ],
+          "_source": {
+            "@timestamp": "2026-11-01T12:18:00.000Z",
+            "kibana.alert.rule.name": "Unusual Process Spawned by Office Application",
+            "kibana.alert.severity": "medium",
+            "kibana.alert.reason": "Unusual Process Spawned by Office Application on ws-17",
+            "host": {
+              "name": "ws-17"
+            },
+            "source": {
+              "ip": "198.51.100.20"
+            },
+            "kibana.alert.rule.threat": [
+              {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                  "name": "Execution"
+                },
+                "technique": [
+                  {
+                    "id": "T1204"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "_index": ".internal.alerts-security.alerts-default-000001",
+          "_id": "e3000003",
+          "sort": [
+            "2026-11-01T12:25:00.000Z",
+            "e3000003"
+          ],
+          "_source": {
+            "@timestamp": "2026-11-01T12:25:00.000Z",
+            "kibana.alert.rule.name": "Rare Outbound Connection",
+            "kibana.alert.severity": "low",
+            "kibana.alert.reason": "Rare Outbound Connection on db-09",
+            "host": {
+              "name": "db-09"
+            },
+            "source": {
+              "ip": "198.51.100.77"
+            },
+            "kibana.alert.rule.threat": [
+              {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                  "name": "Command and Control"
+                },
+                "technique": []
+              }
+            ]
+          }
+        },
+        {
+          "_index": "x",
+          "_id": "e3000099",
+          "sort": [
+            "2026-11-01T12:40:00.000Z",
+            "e3000099"
+          ],
+          "_source": {
+            "kibana.alert.rule.name": "alert without a timestamp",
+            "host": {
+              "name": "ws-17"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "cursor_in": "[\"2026-11-01T12:40:00.000Z\", \"e3000099\"]",
+      "next": null,
+      "events": []
+    }
+  ],
+  "expected": {
+    "raw_events": 5,
+    "valid_unique": 3,
+    "duplicates": 1,
+    "malformed": 1
+  }
+}
