@@ -55,9 +55,14 @@ Each principle is listed with the mechanism that enforces it today. Where enforc
     uvicorn app.api.main:app
     # or: docker compose up --build
 
+## Connectors
+    IC_CONNECTOR_ALLOWED_HOSTS=acme.okta.com    # live connectors are default-deny; list every host explicitly
+    REDWING_SECRET_OKTA_PROD=<token>            # the connector stores only the reference name "okta-prod"
+Fixture-mode connectors need no configuration and replay SYNTHETIC samples.
+
 ## 3. Web UI
     cd frontend && npm ci && npm run dev        # http://localhost:3000, proxies /api/* to REDWING_API_URL (default http://127.0.0.1:8000)
-    npm run typecheck && npm test               # 42 component/contract tests
+    npm run typecheck && npm test               # 54 component/contract tests
     python -m app.cli export-contracts          # regenerate UI permission/lifecycle mirrors after changing authz or lifecycle rules
     python e2e/run_e2e.py                       # real API + built UI + headless Chromium + axe scans (needs: pip install playwright; npm run build)
 Sign in with a user id printed by `python -m app.cli` (SIMULATED auth; every page says so).
@@ -96,7 +101,7 @@ Sign in with a user id printed by `python -m app.cli` (SIMULATED auth; every pag
 | Data-exposure wording: "confirmed" only from an evidence-cited human determination; regulatory report flags potential obligations for review and states no determination or notification was made | Implemented, tested |
 | Lessons learned: recorded observations feed the PIR; improvements need a human owner, priority, target date and valid source refs; suggestions computed from recorded signals (never written by agents); recurrence tracked across incidents | Implemented, tested |
 | Post-incident analytics feed (incidents closed/reopened, inspections, corrective actions, recurring root causes, detection gaps, repeat-incident trends) with synthetic labelling | Implemented, tested (API only) |
-| Web UI (Next.js 16 / React 19 / TypeScript / Tailwind 4): Command Center, incident workspace (12 tabs), post-incident analytics; same-origin `/api` proxy, no CORS surface | Implemented; 42 component tests, real-browser E2E against the live API |
+| Web UI (Next.js 16 / React 19 / TypeScript / Tailwind 4): Command Center, incident workspace (12 tabs), post-incident analytics; same-origin `/api` proxy, no CORS surface | Implemented; 54 component tests, real-browser E2E against the live API |
 | UI permission hints generated from the backend rules; a backend test fails if they drift | Implemented, tested |
 | Accessibility: skip link, labelled forms, roving-focus tabs, text-carrying badges; axe-core (WCAG 2.0/2.1 A+AA) clean on login, command center, incident overview, containment, analytics | Verified in E2E |
 | Detection engineering: versioned rule inventory (Sigma, YARA, SIEM-query, cloud-native), immutable versions, content hashes, MITRE mapping, telemetry-source registry | Implemented, tested |
@@ -106,14 +111,25 @@ Sign in with a user id printed by `python -m app.cli` (SIMULATED auth; every pag
 | Coverage matrix over the eight domains: effective coverage needs a validated rule AND every declared telemetry source marked active; gaps come from coverage targets and techniques observed in incidents, with reasons | Implemented, tested |
 | False-positive tracking, alert quality (no rate claimed below 10 decided alerts), false-negative analysis of missed detections, evidence-based improvement recommendations | Implemented, tested |
 | Detection engineering UI (coverage matrix, rule inventory and details, telemetry registry, recommendations) | Implemented; component tests and real-browser E2E |
-| Alembic migrations 0001-0006 | Verified on SQLite only |
+| Connector framework: typed adapters, transport abstraction, per-event normalization with source event ids, append-only telemetry store with SHA-256, dedupe, per-page checkpoint/resume, cursor-loop detection, page/event caps | Implemented, tested |
+| Connector safety: credentials are never stored (only a secret *reference*, resolved from `REDWING_SECRET_<REF>` at call time), output redaction, default-deny live hosts (`IC_CONNECTOR_ALLOWED_HOSTS`), https only, redirects refused, response size cap, agents cannot trigger outbound calls | Implemented, tested (a test scans every table for the secret) |
+| Connector reliability: error taxonomy, exponential backoff with jitter, `Retry-After` / `X-Rate-Limit-Reset`, token-bucket rate limiting, health (healthy/degraded/stale/failing/disabled/never_run) with telemetry-registry hints | Implemented, tested |
+| Connector tests: a contract-check harness per adapter (parsing, normalization, malformed events, determinism, safety) exposed as a self-test | Implemented; proves fixture conformance only |
+| Adapters: Okta System Log (live HTTP path), AWS CloudTrail, Microsoft Defender alerts, Elastic Security alerts (fixtures) | Okta live path exercised only against a local test double; others SIMULATED with SYNTHETIC fixtures; none validated against a real tenant |
+| Alert -> incident (alert_received, severity unassessed, alert attached as first evidence, re-delivery refused) and telemetry -> evidence attach with identical hash | Implemented, tested |
+| Integrations UI (connectors, health, sync, self-test, runs, telemetry browser, create incident) | Implemented; component tests and real-browser E2E |
+| Alembic migrations 0001-0007 | Verified on SQLite only |
 | Execution adapter | SIMULATED dry-run only |
 | Auth | SIMULATED (X-User-Id header, dev mode) |
 | DB-level append-only triggers, Postgres RLS, PostgreSQL run, Docker build | Planned / not verified here |
 | OIDC, org-level severity config, agent conflict preservation, outstanding-risk/milestone/escalation-contact records | Planned |
-| Connector framework and real SIEM/EDR/cloud/identity integrations, rule deployment to a SIEM, YARA and SIEM-query execution engines, playbooks (backend and UI), automated verification checks, OIDC, UI forms for plan approval / verification / risk acceptance / RCA authoring / improvement adoption / evidence ingestion / coverage targets / alert feedback, Helm/K8s, OTel | Planned |
+| Live connectors for CloudTrail (SigV4), Defender (OAuth2) and Elastic; adapters for Sentinel, Splunk, CrowdStrike, SentinelOne, Entra, GuardDuty, Falco, Jira, ServiceNow, Slack, Teams; scheduled syncs; Vault/KMS secret store; telemetry retention; hunting over ingested telemetry; rule deployment to a SIEM, YARA and SIEM-query execution engines, playbooks (backend and UI), automated verification checks, OIDC, UI forms for plan approval / verification / risk acceptance / RCA authoring / improvement adoption / evidence ingestion / coverage targets / alert feedback, Helm/K8s, OTel | Planned |
 
 ## 5. Known limitations
+- No real security system is connected. Fixtures are SYNTHETIC samples shaped after vendor documentation as understood; none was captured from a real system and none of the schemas was validated against a live API. Treat each adapter as a hypothesis to verify before production.
+- Syncs run inline in the request that triggers them and are not scheduled. Secrets come from environment variables only.
+- Residual threat hunting still searches incident evidence, not the ingested telemetry store.
+- Telemetry has no retention or purge policy yet.
 - The UI covers read views plus the main command actions (lifecycle, severity, findings, approvals, workstreams, decisions, handoffs, reports, lessons). Plan approval, verification, risk acceptance, RCA authoring and improvement adoption are API-only for now.
 - The playbooks page states that it is not implemented; there is no backend for it and no mock data.
 - Detection rules are never deployed anywhere: the platform inventories, versions and tests them. Telemetry status is asserted by a person, not measured; the registry also shows how many incident events each source has contributed, as context only.
