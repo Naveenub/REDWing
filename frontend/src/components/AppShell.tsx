@@ -10,6 +10,7 @@ const NAV = [
   { href: "/", label: "Command Center" },
   { href: "/analytics", label: "Post-incident analytics" },
   { href: "/detection", label: "Detection engineering" },
+  { href: "/integrations", label: "Integrations" },
   { href: "/playbooks", label: "Playbooks (planned)" },
 ];
 
