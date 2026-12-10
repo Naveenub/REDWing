@@ -1,0 +1,88 @@
+{
+  "label": "SYNTHETIC: shaped after the vendor's documented schema for testing. Not captured from any real system or tenant.",
+  "pages": [
+    {
+      "cursor_in": null,
+      "next": "https://example.invalid/api/alerts?$skip=2",
+      "events": [
+        {
+          "id": "da637000000000000001_1",
+          "incidentId": 4242,
+          "severity": "High",
+          "status": "New",
+          "category": "CredentialAccess",
+          "title": "Suspicious credential dumping activity",
+          "alertCreationTime": "2026-11-01T12:10:00Z",
+          "computerDnsName": "ws-17.acme.test",
+          "machineId": "m-01_1",
+          "mitreTechniques": [
+            "T1003"
+          ],
+          "description": "Suspicious credential dumping activity"
+        },
+        {
+          "id": "da637000000000000001_2",
+          "incidentId": 4242,
+          "severity": "Medium",
+          "status": "New",
+          "category": "Persistence",
+          "title": "Suspicious scheduled task created",
+          "alertCreationTime": "2026-11-01T12:12:00Z",
+          "computerDnsName": "ws-17.acme.test",
+          "machineId": "m-01_2",
+          "mitreTechniques": [
+            "T1053.005"
+          ],
+          "description": "Suspicious scheduled task created"
+        }
+      ]
+    },
+    {
+      "cursor_in": "https://example.invalid/api/alerts?$skip=2",
+      "next": null,
+      "events": [
+        {
+          "id": "da637000000000000001_1",
+          "incidentId": 4242,
+          "severity": "High",
+          "status": "New",
+          "category": "CredentialAccess",
+          "title": "Suspicious credential dumping activity",
+          "alertCreationTime": "2026-11-01T12:10:00Z",
+          "computerDnsName": "ws-17.acme.test",
+          "machineId": "m-01_1",
+          "mitreTechniques": [
+            "T1003"
+          ],
+          "description": "Suspicious credential dumping activity"
+        },
+        {
+          "id": "da637000000000000001_3",
+          "incidentId": 4242,
+          "severity": "Low",
+          "status": "New",
+          "category": "Execution",
+          "title": "Anomalous PowerShell command line",
+          "alertCreationTime": "2026-11-01T12:20:00Z",
+          "computerDnsName": "db-09.acme.test",
+          "machineId": "m-01_3",
+          "mitreTechniques": [],
+          "description": "Anomalous PowerShell command line"
+        },
+        {
+          "severity": "High",
+          "category": "Execution",
+          "title": "alert without an id",
+          "alertCreationTime": "2026-11-01T12:30:00Z",
+          "computerDnsName": "ws-17.acme.test"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "raw_events": 5,
+    "valid_unique": 3,
+    "duplicates": 1,
+    "malformed": 1
+  }
+}
