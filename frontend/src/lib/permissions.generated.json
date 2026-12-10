@@ -48,6 +48,23 @@
       "incident_commander",
       "security_admin"
     ],
+    "connector.manage": [
+      "security_admin"
+    ],
+    "connector.read": [
+      "agent",
+      "analyst",
+      "approver",
+      "compliance_legal",
+      "incident_commander",
+      "security_admin",
+      "viewer"
+    ],
+    "connector.sync": [
+      "analyst",
+      "incident_commander",
+      "security_admin"
+    ],
     "decision.record": [
       "approver",
       "incident_commander",
@@ -290,6 +307,12 @@
       "analyst",
       "incident_commander",
       "security_admin"
+    ],
+    "telemetry.read": [
+      "agent",
+      "analyst",
+      "incident_commander",
+      "security_admin"      
     ],
     "workstream.create": [
       "incident_commander",
