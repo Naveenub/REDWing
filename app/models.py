@@ -596,3 +596,86 @@ class CoverageTarget(Base):
 for _cls in (RuleVersion, DetectionTest, TestRun, AlertFeedback, MissedDetection):
     event.listen(_cls, "before_update", _immutable)
     event.listen(_cls, "before_delete", _immutable)
+
+
+class ConnectorConfig(Base):
+    """Stores only a secret *reference*, never a credential value."""
+
+    __tablename__ = "connector_configs"
+    __table_args__ = (UniqueConstraint("org_id", "name"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    adapter: Mapped[str] = mapped_column(String(48))
+    mode: Mapped[str] = mapped_column(String(8))  # fixture (SIMULATED) | live
+    settings: Mapped[dict] = mapped_column(JSON, default=dict)
+    secret_ref: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    expected_interval_s: Mapped[int] = mapped_column(Integer, default=3600)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ConnectorState(Base):
+    __tablename__ = "connector_states"
+    connector_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("connector_configs.id"), primary_key=True)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    cursor: Mapped[str | None] = mapped_column(Text, nullable=True)  # resume point of an interrupted sync
+    watermark: Mapped[str | None] = mapped_column(String(40), nullable=True)  # newest event time ingested
+    last_attempt_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_success_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    consecutive_failures: Mapped[int] = mapped_column(Integer, default=0)
+    last_error_kind: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    total_ingested: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class SyncRun(Base):
+    __tablename__ = "sync_runs"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    connector_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("connector_configs.id"), index=True)
+    triggered_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    status: Mapped[str] = mapped_column(String(10), default="running")  # running|completed|partial|failed
+    pages: Mapped[int] = mapped_column(Integer, default=0)
+    fetched: Mapped[int] = mapped_column(Integer, default=0)
+    ingested: Mapped[int] = mapped_column(Integer, default=0)
+    duplicates: Mapped[int] = mapped_column(Integer, default=0)
+    event_errors: Mapped[int] = mapped_column(Integer, default=0)
+    retries: Mapped[int] = mapped_column(Integer, default=0)
+    waited_ms: Mapped[int] = mapped_column(Integer, default=0)
+    error_kind: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    samples: Mapped[list] = mapped_column(JSON, default=list)
+    synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+    started_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class TelemetryEvent(Base):
+    """Append-only raw telemetry as collected. Evidence copies keep the same canonical payload and hash."""
+
+    __tablename__ = "telemetry_events"
+    __table_args__ = (UniqueConstraint("org_id", "source_system", "source_event_id"), Index("ix_telemetry_org_ts", "org_id", "event_ts"))
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_id)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    connector_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("connector_configs.id"), index=True)
+    source_system: Mapped[str] = mapped_column(String(100))
+    source_event_id: Mapped[str] = mapped_column(String(200))
+    event_type: Mapped[str] = mapped_column(String(200))
+    affected_entity: Mapped[str] = mapped_column(String(300))
+    event_ts: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    ingested_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=now)
+    alert: Mapped[bool] = mapped_column(Boolean, default=False)
+    severity_hint: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    mitre_technique: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    raw_canonical: Mapped[str] = mapped_column(Text)
+    raw_sha256: Mapped[str] = mapped_column(String(64))
+    normalized: Mapped[dict] = mapped_column(JSON, default=dict)
+    synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+for _cls in (TelemetryEvent,):
+    event.listen(_cls, "before_update", _immutable)
+    event.listen(_cls, "before_delete", _immutable)
