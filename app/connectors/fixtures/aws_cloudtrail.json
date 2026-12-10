@@ -1,0 +1,116 @@
+{
+  "label": "SYNTHETIC: shaped after the vendor's documented schema for testing. Not captured from any real system or tenant.",
+  "pages": [
+    {
+      "cursor_in": null,
+      "next": "token-2",
+      "events": [
+        {
+          "eventVersion": "1.08",
+          "eventID": "b2000000-0000-4000-8000-000000000001",
+          "eventTime": "2026-11-01T12:00:10Z",
+          "eventSource": "signin.amazonaws.com",
+          "eventName": "ConsoleLogin",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.5",
+          "userIdentity": {
+            "type": "IAMUser",
+            "userName": "jdoe",
+            "arn": "arn:aws:iam::111122223333:user/jdoe",
+            "accessKeyId": "AKIAEXAMPLEEXAMPLE1"
+          },
+          "recipientAccountId": "111122223333"
+        },
+        {
+          "eventVersion": "1.08",
+          "eventID": "b2000000-0000-4000-8000-000000000002",
+          "eventTime": "2026-11-01T12:02:00Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateAccessKey",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.5",
+          "userIdentity": {
+            "type": "IAMUser",
+            "userName": "jdoe",
+            "arn": "arn:aws:iam::111122223333:user/jdoe",
+            "accessKeyId": "AKIAEXAMPLEEXAMPLE1"
+          },
+          "recipientAccountId": "111122223333"
+        },
+        {
+          "eventVersion": "1.08",
+          "eventID": "b2000000-0000-4000-8000-000000000003",
+          "eventTime": "2026-11-01T12:04:00Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "StopLogging",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.5",
+          "userIdentity": {
+            "type": "IAMUser",
+            "userName": "jdoe",
+            "arn": "arn:aws:iam::111122223333:user/jdoe",
+            "accessKeyId": "AKIAEXAMPLEEXAMPLE1"
+          },
+          "recipientAccountId": "111122223333"
+        }
+      ]
+    },
+    {
+      "cursor_in": "token-2",
+      "next": null,
+      "events": [
+        {
+          "eventVersion": "1.08",
+          "eventID": "b2000000-0000-4000-8000-000000000001",
+          "eventTime": "2026-11-01T12:00:10Z",
+          "eventSource": "signin.amazonaws.com",
+          "eventName": "ConsoleLogin",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.5",
+          "userIdentity": {
+            "type": "IAMUser",
+            "userName": "jdoe",
+            "arn": "arn:aws:iam::111122223333:user/jdoe",
+            "accessKeyId": "AKIAEXAMPLEEXAMPLE1"
+          },
+          "recipientAccountId": "111122223333"
+        },
+        {
+          "eventVersion": "1.08",
+          "eventID": "b2000000-0000-4000-8000-000000000004",
+          "eventTime": "2026-11-01T12:06:00Z",
+          "eventSource": "sts.amazonaws.com",
+          "eventName": "GetCallerIdentity",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "198.51.100.9",
+          "userIdentity": {
+            "type": "AssumedRole",
+            "arn": "arn:aws:sts::111122223333:assumed-role/BuildRole/session1"
+          },
+          "recipientAccountId": "111122223333"
+        },
+        {
+          "eventVersion": "1.08",
+          "eventID": "b2000000-0000-4000-8000-000000000098",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "DeleteTrail",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.5",
+          "userIdentity": {
+            "type": "IAMUser",
+            "userName": "jdoe",
+            "arn": "arn:aws:iam::111122223333:user/jdoe",
+            "accessKeyId": "AKIAEXAMPLEEXAMPLE1"
+          },
+          "recipientAccountId": "111122223333"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "raw_events": 6,
+    "valid_unique": 4,
+    "duplicates": 1,
+    "malformed": 1
+  }
+}
