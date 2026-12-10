@@ -1,0 +1,142 @@
+{
+  "label": "SYNTHETIC: shaped after the vendor's documented schema for testing. Not captured from any real system or tenant.",
+  "pages": [
+    {
+      "cursor_in": null,
+      "next": "cursor-2",
+      "events": [
+        {
+          "uuid": "a1000000-0000-4000-8000-000000000001",
+          "published": "2026-11-01T11:58:00.000Z",
+          "eventType": "user.session.start",
+          "displayMessage": "User login to Okta",
+          "severity": "INFO",
+          "actor": {
+            "id": "00u000001",
+            "type": "User",
+            "alternateId": "jdoe@acme.test",
+            "displayName": "jdoe"
+          },
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "client": {
+            "ipAddress": "203.0.113.5"
+          },
+          "target": []
+        },
+        {
+          "uuid": "a1000000-0000-4000-8000-000000000002",
+          "published": "2026-11-01T11:59:10.000Z",
+          "eventType": "user.authentication.auth_via_mfa",
+          "displayMessage": "Authentication of user via MFA",
+          "severity": "WARN",
+          "actor": {
+            "id": "00u000002",
+            "type": "User",
+            "alternateId": "jdoe@acme.test",
+            "displayName": "jdoe"
+          },
+          "outcome": {
+            "result": "FAILURE",
+            "reason": "INVALID_CREDENTIALS"
+          },
+          "client": {
+            "ipAddress": "203.0.113.5"
+          },
+          "target": []
+        },
+        {
+          "uuid": "a1000000-0000-4000-8000-000000000003",
+          "published": "2026-11-01T12:01:30.000Z",
+          "eventType": "user.account.privilege.grant",
+          "displayMessage": "Grant user privilege",
+          "severity": "WARN",
+          "actor": {
+            "id": "00u000003",
+            "type": "User",
+            "alternateId": "jdoe@acme.test",
+            "displayName": "jdoe"
+          },
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "client": {
+            "ipAddress": "203.0.113.5"
+          },
+          "target": [
+            {
+              "id": "00uADMIN1",
+              "type": "User"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cursor_in": "cursor-2",
+      "next": null,
+      "events": [
+        {
+          "uuid": "a1000000-0000-4000-8000-000000000003",
+          "published": "2026-11-01T12:01:30.000Z",
+          "eventType": "user.account.privilege.grant",
+          "displayMessage": "Grant user privilege",
+          "severity": "WARN",
+          "actor": {
+            "id": "00u000003",
+            "type": "User",
+            "alternateId": "jdoe@acme.test",
+            "displayName": "jdoe"
+          },
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "client": {
+            "ipAddress": "203.0.113.5"
+          },
+          "target": [
+            {
+              "id": "00uADMIN1",
+              "type": "User"
+            }
+          ]
+        },
+        {
+          "uuid": "a1000000-0000-4000-8000-000000000004",
+          "published": "2026-11-01T12:05:00.000Z",
+          "eventType": "policy.evaluate_sign_on",
+          "displayMessage": "Evaluation of sign-on policy",
+          "severity": "INFO",
+          "actor": {
+            "id": "00u000004",
+            "type": "User",
+            "alternateId": "asmith@acme.test",
+            "displayName": "asmith"
+          },
+          "outcome": {
+            "result": "SUCCESS"
+          },
+          "client": {
+            "ipAddress": "198.51.100.20"
+          },
+          "target": []
+        },
+        {
+          "uuid": "a1000000-0000-4000-8000-000000000099",
+          "eventType": "user.session.start",
+          "actor": {
+            "alternateId": "ghost@acme.test",
+            "type": "User"
+          }
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "raw_events": 6,
+    "valid_unique": 4,
+    "duplicates": 1,
+    "malformed": 1
+  }
+}
