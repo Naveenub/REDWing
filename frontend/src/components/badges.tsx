@@ -22,9 +22,9 @@ export function PriorityBadge({ priority, provisional }: { priority: number; pro
   return <span className={`${base} ${TONE[tone]}`}>{PRIORITY_LABEL[priority]}{provisional ? " (provisional)" : ""}</span>;
 }
 
-const GOOD = ["approved", "verified", "closed", "executed", "completed", "acknowledged", "done", "clean_within_scope", "no_additional_evidence_within_scope", "confirmed", "corroborated"];
-const BAD = ["rejected", "expired", "failed", "issues_found", "cancelled", "reopened", "contradictory", "confirmed_continued_compromise", "additional_suspicious_evidence", "dead_letter"];
-const WARN = ["pending_approval", "pending_verification", "blocked", "inconclusive", "incomplete_justified", "investigation_incomplete_insufficient_telemetry", "hypothesis", "unknown", "pending"];
+const GOOD = ["healthy", "approved", "verified", "closed", "executed", "completed", "acknowledged", "done", "clean_within_scope", "no_additional_evidence_within_scope", "confirmed", "corroborated"];
+const BAD = ["failing", "rejected", "expired", "failed", "issues_found", "cancelled", "reopened", "contradictory", "confirmed_continued_compromise", "additional_suspicious_evidence", "dead_letter"];
+const WARN = ["degraded", "stale", "never_run", "partial", "pending_approval", "pending_verification", "blocked", "inconclusive", "incomplete_justified", "investigation_incomplete_insufficient_telemetry", "hypothesis", "unknown", "pending"];
 
 export function StatusBadge({ value }: { value: string }) {
   const tone = BAD.includes(value) ? "red" : WARN.includes(value) ? "amber" : GOOD.includes(value) ? "green" : "slate";
