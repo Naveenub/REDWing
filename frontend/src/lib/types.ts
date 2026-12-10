@@ -89,3 +89,24 @@ export interface Coverage {
 }
 export interface Recommendation { type: string; priority_hint: number; title: string; reason: string }
 export interface TestSuggestions { positive: Record<string, unknown>[]; negative: Record<string, unknown>[]; notes: string[] }
+
+export interface AdapterInfo { name: string; kind: string; domain: string | null; source_system: string; live_supported: boolean; produces_alerts: boolean; schema_note: string }
+export interface Health {
+  status: string; reason: string; consecutive_failures: number; last_attempt_at: string | null; last_success_at: string | null;
+  last_error_kind: string | null; expected_interval_s: number; registry_status: string | null; registry_hint: string | null;
+}
+export interface Connector {
+  id: string; name: string; adapter: string; kind: string; mode: string; simulated: boolean; settings: Record<string, unknown>;
+  secret_ref: string | null; secret_env_var: string | null; enabled: boolean; source_system: string; total_ingested: number; health: Health;
+}
+export interface SyncRunRec {
+  id: string; status: string; pages: number; fetched: number; ingested: number; duplicates: number; event_errors: number; retries: number;
+  waited_ms: number; error_kind: string | null; error: string | null; samples: { error: string; event_hint: string }[]; synthetic: boolean;
+  started_at: string; finished_at: string | null;
+}
+export interface ConnectorDetail extends Connector { runs: SyncRunRec[] }
+export interface SelfTest { adapter: string; passed: boolean; note: string; checks: { name: string; passed: boolean; detail: string }[] }
+export interface TelemetryEventRec {
+  id: string; connector_id: string; source_system: string; source_event_id: string; event_type: string; entity: string; event_ts: string;
+  alert: boolean; severity_hint: string | null; mitre_technique: string | null; summary: string; synthetic: boolean; raw_sha256: string;
+}
